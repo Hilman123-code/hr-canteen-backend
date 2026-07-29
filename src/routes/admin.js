@@ -96,4 +96,20 @@ router.get('/stats', requireAuth, async (req, res) => {
   }
 });
 
+// DELETE /api/admin/responses/:id  (protected)
+router.delete('/responses/:id', requireAuth, async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (!id) {
+    return res.status(400).json({ error: 'invalid_id' });
+  }
+
+  try {
+    await pool.query('DELETE FROM survey_responses WHERE id = ?', [id]);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Delete response error:', err);
+    res.status(500).json({ error: 'server_error' });
+  }
+});
+
 module.exports = router;
